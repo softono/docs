@@ -1,6 +1,21 @@
 # Docs Templates
 
-Starter skeletons for files inside `docs/`. Keep every file concise (~200 lines max). Omit sections that have nothing non-obvious to say, and never duplicate what the code graph already provides.
+Starter skeletons for files inside `docs/` and the pointer block for `AGENTS.md`. Keep every file concise (~200 lines max). Omit sections that have nothing non-obvious to say, and never duplicate what the code graph already provides.
+
+---
+
+## `AGENTS.md` Pointer Snippet
+
+Add this block to the project root's `AGENTS.md` during first-run bootstrap (append if the file already exists; skip if already present).
+
+```markdown
+## Project Knowledge (`docs/`)
+
+- For project-wide or module-level business context (rules, invariants, conventions, architecture, deployment, gotchas), check `docs/index.md` first, then open only `docs/system/index.md` or the relevant `docs/modules/<module-name>/index.md` (and only the specific topic/flow files you need).
+- Skip `docs/html/` during normal context lookup — those HTML diagrams are detailed visual companions for humans.
+- Use the code graph—not `docs/`—for symbols, imports, dependencies, exact schemas, and routes. Code is the source of truth if a doc conflicts.
+- Invoke the `docs` skill **only** for first-time `docs/` generation or when adding/updating knowledge (and companion `docs/html/` diagrams) after meaningful changes (business rules, conventions, architecture, deployment, or gotchas). Do not touch `docs/` for routine refactors or formatting.
+```
 
 ---
 
@@ -15,20 +30,21 @@ High-level project knowledge for AI agents. Use the code graph for symbols, impo
 
 ## System
 
-- [System Index](./system/index.md)
-- [Architecture](./system/architecture.md)
-- [Tech Stack](./system/tech-stack.md)
-- [Conventions](./system/conventions.md)
-- [Deployment](./system/deployment.md)
-- [Gotchas](./system/gotchas.md)
+- [System Index](./system/index.md) — Cross-cutting architecture, tech stack, conventions, deployment, and gotchas.
 
-_(Keep only links to system files that exist.)_
+_(Link only to `system/index.md` here; list individual `system/*.md` files inside `docs/system/index.md`.)_
 
 ## Module Map
 
 | Module | Docs | Source Path | Responsibility |
 | :--- | :--- | :--- | :--- |
 | `<module-name>` | [index.md](./modules/<module-name>/index.md) | `src/<path>` | Short 1-line business responsibility |
+
+_(Link only to each module's `index.md` here; list other module files inside that module's `index.md`.)_
+
+## Visual Diagrams (Humans)
+
+- [HTML Diagrams Index](./html/index.html) — Detailed visual system and module diagrams for humans.
 ```
 
 ---
@@ -177,9 +193,17 @@ Cross-cutting traps that apply to 2+ modules.
 
 - Rule or invariant that must always hold and cannot be inferred from types/symbols alone.
 
+## Module Docs
+
+| File | Covers |
+| :--- | :--- |
+| [<topic-or-flow>.md](./<topic-or-flow>.md) | Short 1-line summary of the domain topic or flow |
+
+_(List **every** other `.md` file in this module folder here. Omit this section if `index.md` is the only file. If this module has a child subfolder, link only to its `<subfolder>/index.md`.)_
+
 ## Key Flows
 
-- Brief summary of main flows (1–2 lines each). Link to [flows.md](./flows.md) if complex multi-step logic exists.
+- Brief summary of main flows (1–2 lines each). Link to the dedicated `<topic-or-flow>.md` (or `flows.md`) file if detailed steps exist.
 
 ## Gotchas
 
@@ -188,24 +212,45 @@ Cross-cutting traps that apply to 2+ modules.
 
 ---
 
-## `docs/modules/<module-name>/flows.md` (Optional)
+## `docs/modules/<module-name>/<topic-or-flow>.md` (Optional)
 
-Create **only** for complex multi-step logic (state machines, retries, webhook reconciliation, multi-service transactions).
+For large or complex modules, create **one focused lowercase kebab-case `.md` file per distinct domain topic or complex multi-step flow** (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`, or `flows.md` when a single file is enough). Always register it in the module's `index.md` — never in root `docs/index.md`.
 
 ```markdown
-# <Module Name> — Complex Flows
+# <Module Name> — <Topic or Flow Name>
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-## <Flow Name>
+**Module:** [index.md](./index.md)
+**Trigger / Entry:** What starts the flow or where the rule is enforced (reference source path).
+**Guarantees:** Idempotency, ordering, rollback, or invariant expectations.
 
-**Trigger:** What starts the flow (reference source path).
-**Guarantees:** Idempotency, ordering, rollback, or compensation expectations.
+## Business Rules / Steps
 
-1. Step description — business rule/state transition.
-2. Step description — failure handling / edge case.
+1. Step or rule — business meaning / state transition.
+2. Step or rule — failure handling / edge case.
 
-### Edge Cases
+## Edge Cases & Gotchas
 
 - Condition → expected business outcome.
 ```
+
+---
+
+## `docs/html/` Companion Diagrams (For Humans)
+
+Mirror every `.md` file under `docs/system/` and `docs/modules/<module-name>/` with a corresponding `.html` file under `docs/html/`. Prefer generating diagrams with the **`diagram-design`** skill when installed; otherwise write clean, self-contained HTML with inline CSS/SVG diagrams.
+
+Every companion HTML page should include:
+
+- **Title & Navigation:** Breadcrumb/links back to parent `index.html`, sibling diagrams, and the corresponding `.md` file.
+- **Visual Diagram(s):** Clear architecture, flow, state, or sequence diagram(s) with a legend explaining shapes/colors/arrows.
+- **Detailed Description:** Fuller human-readable narrative explaining *why* the design works this way, step-by-step walkthroughs, ownership boundaries, and failure/recovery paths.
+- **Edge Cases & Gotchas Callouts:** Highlighted traps, invariants, and operational notes (never include secrets or `.env` values).
+- **Freshness Footer:** `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
+
+Level-based `index.html` pages:
+
+- `docs/html/index.html` — Links only to `system/index.html` and each module's `modules/<module-name>/index.html`.
+- `docs/html/system/index.html` — Cards/links for all HTML diagrams inside `docs/html/system/`.
+- `docs/html/modules/<module-name>/index.html` — Cards/links for all HTML diagrams inside `docs/html/modules/<module-name>/`.
