@@ -2,6 +2,8 @@
 
 A shareable Git repository of reusable AI agent skills following the standard `skills/<name>/SKILL.md` layout.
 
+Repository: https://github.com/softono/docs
+
 ## Available Skills
 
 | Skill | Path | Purpose |
@@ -31,10 +33,10 @@ Copy a skill folder into your global agent skills directory:
 - **Antigravity:** `~/.gemini/config/skills/docs`
 - **Universal `.agents`:** `~/.agents/skills/docs`
 
-### Option 3: `skills` CLI (after pushing to a Git remote)
+### Option 3: `skills` CLI
 
 ```bash
-npx skills add <repo-url> --skill docs
+npx skills add https://github.com/softono/docs --skill docs
 ```
 
 ## Repository Layout
