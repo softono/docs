@@ -8,7 +8,7 @@ Repository: https://github.com/softono/docs
 
 | Skill | Path | Purpose |
 | :--- | :--- | :--- |
-| `docs` | [`skills/docs/`](./skills/docs/SKILL.md) | Maintains lightweight, AI-agent-focused Markdown knowledge inside a project's `docs/` folder alongside a code graph. |
+| `docs` | [`skills/docs/`](./skills/docs/SKILL.md) | Maintains concise AI-agent Markdown knowledge in `docs/`, human-facing HTML diagrams in `docs/html/`, and an `AGENTS.md` pointer alongside a code graph. |
 
 ## Usage & Installation
 

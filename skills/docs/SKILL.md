@@ -1,128 +1,94 @@
 ---
 name: docs
 description: >-
-  Bootstraps and updates lightweight, AI-agent-focused Markdown project
-  knowledge inside docs/ alongside detailed, human-facing visual HTML diagrams
-  inside docs/html/ (using the diagram-design skill when available) for any
-  language (Node.js, PHP, Python, etc.). Automatically adds a pointer block to
-  AGENTS.md so agents read docs/index.md without invoking this skill. Invoke
-  this skill for first-time docs/ generation or when adding/updating project
-  knowledge after completing a module or task. Assumes a code graph handles
-  code structure.
+  Bootstraps and updates concise, AI-agent-focused Markdown project knowledge in
+  docs/ with companion human-facing HTML diagrams in docs/html/ (using
+  diagram-design when available), for any language. Adds an AGENTS.md pointer so
+  agents read docs/index.md without invoking this skill. Use for first-time
+  docs/ generation, updating docs/ after meaningful changes, or fixing stale
+  docs. Assumes a code graph handles code structure.
 ---
 
 # Docs
 
-Maintain concise, high-signal project knowledge inside the project root's `docs/` folder for AI agents.
+Maintain high-signal project knowledge in the project root's `docs/` folder for AI agents, paired with visual HTML companions for humans in `docs/html/`.
 
-**Core premise:** Assume a code graph is already loaded for code structure (symbols, imports, dependencies, schemas, routes). Store **only** high-level context the code graph cannot infer: business rules, architectural intent, conventions, deployment/infra details, and gotchas.
+**Core premise:** Assume a code graph handles code structure (symbols, imports, dependencies, schemas, routes). Record **only** what the code graph cannot infer: business rules, invariants, architectural intent, conventions, deployment/infra details, and gotchas.
 
-**Skill scope:** Reading docs happens automatically via a short pointer block added to the project's `AGENTS.md` — no need to invoke this skill just to read `docs/`. Invoke this skill to **bootstrap `docs/` the first time** or to **add/update knowledge** after working on a module or task.
+**Scope:** Invoke this skill to bootstrap `docs/`, update it after meaningful changes, or fix drift. Routine reading happens via the `AGENTS.md` pointer block—no skill call needed.
 
-For starter Markdown skeletons (including the `AGENTS.md` pointer snippet), read [templates.md](./references/templates.md).
+For starter skeletons, the `AGENTS.md` pointer, and the `docs/html/index.html` template, read [templates.md](./references/templates.md).
 
 ## Directory Structure
 
 ```text
 docs/
-├── index.md                    # Single master index: lists all system/*.md, modules/*/*.md, and html/index.html
-├── system/                     # Project-wide agent docs (create only what applies; no index.md)
-│   ├── architecture.md         # Architectural intent, boundaries, trade-offs
-│   ├── tech-stack.md           # Runtime, frameworks, key infra choices & why
-│   ├── conventions.md          # Non-obvious project conventions & patterns
-│   ├── deployment.md           # Environments, CI/CD, infra & release notes
-│   └── gotchas.md              # Cross-cutting traps & non-obvious behavior
+├── index.md                      # Single root index for all agent .md docs (+ html/index.html)
+├── system/                       # Project-wide context (create only what applies)
+│   ├── architecture.md           # Intent, boundaries, key trade-offs, external integrations
+│   ├── tech-stack.md             # Runtime, frameworks, key infra choices & why
+│   ├── conventions.md            # Cross-module rules not enforced by linters
+│   ├── deployment.md             # Environments, release ordering, infra constraints
+│   └── gotchas.md                # Cross-cutting traps & non-obvious behavior
 ├── modules/
-│   └── <module-name>/          # Lowercase kebab-case domain folder (no index.md)
-│       ├── overview.md         # Core responsibility, business rules, invariants, gotchas
-│       ├── <topic-or-flow>.md  # Optional: separate lowercase kebab-case files per domain topic or complex flow
-│       └── flows.md            # Optional: only when a single concise flow doc fits better than splitting per flow
-└── html/                       # Human-facing visual diagrams mirroring system/ and modules/
-    ├── index.html              # Single master visual index: links to all system and module HTML diagrams
-    ├── system/
-    │   └── <same-stem>.html    # Detailed companion diagram for docs/system/<stem>.md
-    └── modules/
-        └── <module-name>/
-            └── <same-stem>.html # Detailed companion diagram for docs/modules/<module-name>/<stem>.md
+│   └── <module-name>/            # Lowercase kebab-case domain folder
+│       ├── overview.md           # Responsibility, business rules, invariants, gotchas
+│       └── <topic-or-flow>.md    # Optional: split out distinct topics or complex flows
+└── html/                         # Human-facing visual companions mirroring system/ & modules/
+    ├── index.html                # Single visual index for all HTML diagrams
+    ├── system/<same-stem>.html
+    └── modules/<module-name>/<same-stem>.html
 ```
 
-For large projects and complex modules, split each distinct domain topic or multi-step flow into its own lowercase kebab-case `.md` file inside `docs/modules/<module-name>/` (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`) instead of cramming everything into `overview.md` or one oversized `flows.md`. Do **not** create `index.md` inside module folders or `docs/system/`—list every doc file directly in the root `docs/index.md`.
+In a monorepo, either place `docs/` inside each app/service root or prefix module names with the package name if sharing one root `docs/`.
 
 ## Rules
 
-1. **Read selectively.** Read `docs/index.md` first for business/domain context, then open **only** the specific `docs/system/*.md` or `docs/modules/<module-name>/*.md` files relevant to the task. **Skip `docs/html/`** during normal agent context lookup (HTML diagrams are for humans). Use the code graph—not `docs/`—for symbol lookup, dependencies, and exact schemas.
-2. **Use a single root index.** Keep **all** file references in the root `docs/index.md`—do **not** create `index.md` inside `docs/modules/<module-name>/` or `docs/system/`:
-   - `docs/index.md` lists every `docs/system/*.md` file, every `docs/modules/<module-name>/*.md` file (with module, doc link, source path, and short responsibility/topic summary), and `docs/html/index.html` (for humans).
-   - `docs/html/index.html` likewise lists every HTML diagram under `docs/html/system/` and `docs/html/modules/<module-name>/` directly (no per-folder `index.html`).
-3. **Pair agent `.md` docs with human HTML diagrams.** Whenever you create or meaningfully update a `.md` file under `docs/system/` or `docs/modules/<module-name>/`, also create or update its companion diagram at the mirroring path under `docs/html/` (e.g., `docs/modules/billing/webhooks.md` ↔ `docs/html/modules/billing/webhooks.html`).
-   - Use the **diagram-design** skill when available to generate diagrams; otherwise create clean, self-contained HTML with inline CSS/SVG diagrams.
-   - Unlike concise agent `.md` files, HTML diagrams are **for humans**—include rich visual flow/architecture diagrams, fuller narrative descriptions, step-by-step explanations, legends, edge-case callouts, and links to `docs/html/index.html`, related HTML diagrams, and the corresponding `.md` doc.
-   - Include `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>` in the HTML footer/header, and never embed secrets or `.env` values.
-4. **Detect on first run.** When `docs/` does not exist yet, detect the stack from root manifests (`package.json`, `composer.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, etc.) and map domain modules from feature folders/routes before writing docs.
-5. **Never duplicate the code graph (in agent `.md` docs).** Do not write file trees, function/class lists, full DB column lists, route catalogs, or large code blocks in `.md` files. Reference source paths only, keep every `.md` file concise (**~200 lines max**), and **never** store secrets or `.env` values in either `.md` or `.html` files.
-6. **Update only on meaningful changes.** Update affected `.md` docs and their companion `.html` diagrams **only** when business rules, conventions, architecture, deployment, or gotchas change. Ignore routine refactors, formatting, renames, or mechanical edits. Every `.md` update must add or refresh:
-   `> Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`
-7. **Promote shared rules.** If a rule, invariant, or gotcha applies to **2 or more modules**, move it to the appropriate file in `docs/system/` (and update its companion under `docs/html/system/`), and link to it from the affected module `.md` files.
-8. **Code is the source of truth.** If the code graph or source code contradicts a doc, follow the code and fix the stale `.md` doc and its companion `.html` diagram immediately (with a fresh `Updated:` timestamp).
+1. **Read selectively.** Start at `docs/index.md` and open only the `.md` files relevant to the task. Skip `docs/html/` during agent context lookup. Use the code graph for symbols, imports, schemas, and routes.
+2. **Single root index.** Register every `.md` file in `docs/index.md` and every `.html` file in `docs/html/index.html`. Do **not** create per-folder `index.md` or `index.html` files inside `system/` or `modules/`.
+3. **No code-graph duplication or secrets.** Never put file trees, function/class lists, full DB column lists, route catalogs, or large code blocks in `.md` files—reference source paths only and keep each `.md` concise (**~200 lines max**). Never store secrets, tokens, or `.env` values in `.md` or `.html`.
+4. **Pair `.md` with human `.html` diagrams.** When creating or meaningfully updating a `.md` file under `docs/system/` or `docs/modules/`, create or update its mirroring `.html` file under `docs/html/`.
+   - Use the `diagram-design` skill when available; otherwise write self-contained HTML with inline CSS/SVG.
+   - Match the visual to the content: architecture/flow/state/sequence diagram for flows and systems, or a clean visual map/table for rule lists (e.g., `conventions.md`, `gotchas.md`).
+   - Include fuller human narrative, a legend for diagrams, edge-case callouts, and relative links to `docs/html/index.html`, related diagrams, and the paired `.md` file.
+5. **Update only on meaningful changes.** Touch docs only when business rules, invariants, conventions, architecture, deployment, or gotchas change—not for routine refactors, formatting, or renames. Refresh `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>` in every touched `.md` and `.html` file.
+6. **Keep modules simple and focused.** Keep small modules in `overview.md` alone. Split out `<topic-or-flow>.md` (with its `.html` companion) when a doc nears ~200 lines or mixes 2+ distinct topics or multi-step flows. Prune obsolete rules and delete retired topic files rather than keeping dead docs.
+7. **Promote shared rules.** If a rule, invariant, or gotcha spans **2+ modules**, move it to `docs/system/` (with its `.html` companion) and link to it from each affected module doc.
+8. **Code is the source of truth.** If code contradicts a doc, follow the code and replace the stale claim in both `.md` and `.html` immediately (do not append contradictory notes).
 
 ## Workflows
 
-### 1. Context Lookup (Before Making Changes)
+### 1. First-Run Bootstrap
 
-1. Read `docs/index.md`.
-2. From the system and module tables in `docs/index.md`, identify only the specific `.md` files relevant to your task.
-3. Open only those files (don't read every file in a large module).
-4. Query the code graph for exact symbols, imports, schemas, and routes.
-5. If code contradicts a doc, follow the code and flag/fix the stale doc.
+Use when `docs/index.md` does not exist yet.
 
-### 2. First-Run Bootstrap (When `docs/` Is Missing)
+1. **Preserve existing docs.** If `docs/` already contains unrelated files (ADRs, specs, user guides), leave them untouched and optionally link them from `docs/index.md`.
+2. **Detect stack and modules.** Read root manifests (`package.json`, `composer.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, etc.) and infra config (e.g., `Dockerfile`, CI workflows) without copying secret values. Use the code graph (or feature folders/routes) to map lowercase kebab-case domain modules.
+3. **Create `.md` docs.** Create `docs/index.md`, only the `docs/system/*.md` files with non-obvious facts, and `docs/modules/<module-name>/overview.md` (splitting out `<topic-or-flow>.md` only when warranted). Use [templates.md](./references/templates.md), stay grounded in observed code, and mark unknowns as `TBD` instead of inventing rules.
+4. **Create `.html` companions.** Generate mirroring diagrams under `docs/html/` and list all of them in `docs/html/index.html` using the skeleton in [templates.md](./references/templates.md).
+5. **Stamp freshness.** Set `Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap` on created `.md` and `.html` files.
+6. **Wire `AGENTS.md`.** Add the pointer block from [templates.md](./references/templates.md) to the project root's `AGENTS.md` (create if missing; append if present without overwriting; skip if a `## Project Knowledge` section already exists).
 
-1. Inspect root manifests (`package.json`, `composer.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, etc.) and infra/config files (e.g., `Dockerfile`, `docker-compose.yml`, CI workflows) without reading or copying secret values.
-2. Use the code graph (or top-level feature folders and route entrypoints) to identify distinct **domain modules**. Convert folder names to lowercase kebab-case (`docs/modules/<module-name>/`).
-3. Create `docs/index.md` and **only** the `docs/system/*.md` files that have real, non-obvious content to record (no `docs/system/index.md`).
-4. For each domain module, create `docs/modules/<module-name>/overview.md` (no `index.md`). For small modules, keep concise rules/flows inside `overview.md`. For large or complex modules, create separate lowercase kebab-case `.md` files per distinct domain topic or multi-step flow (e.g., `order-lifecycle.md`, `authentication.md`, `webhooks.md`, `reconciliation.md`). List **every** created file in the root `docs/index.md`.
-5. Populate every `.md` file using [templates.md](./references/templates.md), keeping facts grounded in observed code and config. Do not invent undocumented business rules—mark unknowns clearly as `TBD` or ask the user.
-6. Create mirroring human-facing HTML diagrams under `docs/html/` (using the `diagram-design` skill when available) with rich visual diagrams and detailed human descriptions for every created `.md` file, and list all of them in `docs/html/index.html`.
-7. Set `> Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap` on created `.md` files (and the same timestamp/scope inside companion `.html` files).
-8. Add the `AGENTS.md` pointer block from [templates.md](./references/templates.md) to the project root's `AGENTS.md` (create `AGENTS.md` if missing; if it exists, append without overwriting existing instructions, and skip if the `## Project Knowledge (docs/)` section is already present).
+### 2. Update After Changes
 
-### 3. Updating Docs (After Changes)
+1. Ask whether the change alters business rules, invariants, conventions, architecture, module boundaries, deployment/infra, or gotchas. If **no**, stop.
+2. Promote rules affecting 2+ modules to `docs/system/` (Rule 7).
+3. Update only affected `.md` files and their companion `.html` files, refreshing `Updated:` timestamps.
+4. Split overgrown docs (> ~200 lines) or delete docs for removed topics/modules (Rule 6), and remove stale entries from both `docs/index.md` and `docs/html/index.html`.
 
-1. Check whether the change alters any of:
-   - Business rules or invariants
-   - Project conventions
-   - Architectural intent or module boundaries
-   - Deployment, infra, or runtime requirements
-   - Non-obvious gotchas
-2. If **no** (routine refactor, formatting, test tweak, internal rename with unchanged behavior), do not touch `docs/`.
-3. If **yes**:
-   - Check whether the new/changed rule spans 2+ modules; if so, place it in `docs/system/` and link to it from the affected module `.md` files (Rule 7).
-   - Update only the affected `.md` files; add/update `> Updated: YYYY-MM-DD HH:MM:SS | Scope: <short note>`.
-   - Create or update the companion HTML diagram under `docs/html/` with detailed visual diagrams and descriptions (Rule 3), using the `diagram-design` skill when available.
-   - Whenever you add, split, or remove a file inside `docs/system/` or `docs/modules/<module-name>/`, update the root `docs/index.md` and `docs/html/index.html` (Rule 2).
-   - If a module doc grows past ~200 lines or mixes unrelated domain topics/flows, split it into focused `<topic-or-flow>.md` files (with mirroring `<topic-or-flow>.html` diagrams) and update `docs/index.md` and `docs/html/index.html`.
-   - If a new domain module was added, create `docs/modules/<module-name>/overview.md` (plus any needed topic/flow files and their companion HTML diagrams) and add their rows to `docs/index.md` and `docs/html/index.html`.
-   - If a module was removed, delete its doc folder and its `docs/html/modules/<module-name>/` folder, and remove its rows from `docs/index.md` and `docs/html/index.html`.
+### 3. Fix Drift
 
-### 4. Handling Drift
-
-Whenever reading code reveals an outdated doc:
-1. Trust the code as truth (Rule 8).
-2. Remove or correct the stale claim rather than appending a contradictory note (update its companion HTML diagram if it reflects the same claim).
-3. Update `> Updated: YYYY-MM-DD HH:MM:SS | Scope: Fix stale <topic>`.
+When reading code reveals an outdated doc: trust the code (Rule 8), replace the stale claim in both `.md` and `.html`, and refresh `Updated: YYYY-MM-DD HH:MM:SS | Scope: Fix stale <topic>`.
 
 ## Validation Checklist
 
-Before finishing any `docs/` edit, verify:
+Before finishing any edit:
 
-- [ ] No file trees, function lists, full DB column lists, or large code blocks were added.
-- [ ] No secrets, tokens, passwords, or `.env` values are present.
-- [ ] Every modified/created `.md` file is focused on one topic/flow and concise (~200 lines max); large modules are split into separate `<topic-or-flow>.md` files.
-- [ ] Every created/updated `.md` file under `docs/system/` or `docs/modules/` has a detailed companion `.html` diagram at the mirroring path under `docs/html/` (using `diagram-design` when available).
-- [ ] No `index.md` files exist inside `docs/system/` or `docs/modules/<module-name>/`, and no per-folder `index.html` files exist inside `docs/html/system/` or `docs/html/modules/<module-name>/`.
-- [ ] Root `docs/index.md` lists every `docs/system/*.md` and `docs/modules/<module-name>/*.md` file (plus `docs/html/index.html`), and `docs/html/index.html` lists every companion HTML diagram.
-- [ ] Project root `AGENTS.md` contains the `docs/index.md` pointer block (without duplicating it or overwriting existing content).
-- [ ] Rules applying to 2+ modules live in `docs/system/` and are linked from affected module docs.
-- [ ] All module folder names are lowercase kebab-case and match the `docs/index.md` module map.
-- [ ] Every created/updated file includes `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
-- [ ] All internal links and referenced source paths exist.
+- [ ] No file trees, function lists, full DB schemas, large code blocks, or secrets/env values were added.
+- [ ] Every `.md` file is focused and concise (~200 lines max); rules spanning 2+ modules live in `docs/system/`.
+- [ ] Every `.md` under `docs/system/` or `docs/modules/` has a mirroring `.html` companion under `docs/html/`.
+- [ ] No per-folder `index.md` or `index.html` exists inside `system/` or `modules/`.
+- [ ] `docs/index.md` lists every agent `.md` file (plus `docs/html/index.html`), and `docs/html/index.html` lists every HTML diagram.
+- [ ] Root `AGENTS.md` contains the ``## Project Knowledge (`docs/`)`` pointer block without duplication.
+- [ ] Every created/updated `.md` and `.html` file has a refreshed `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
+- [ ] All relative links and referenced source paths exist.

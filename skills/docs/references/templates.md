@@ -1,20 +1,20 @@
 # Docs Templates
 
-Starter skeletons for files inside `docs/` and the pointer block for `AGENTS.md`. Keep every file concise (~200 lines max). Omit sections that have nothing non-obvious to say, and never duplicate what the code graph already provides.
+Starter skeletons for `docs/`, `docs/html/index.html`, and the `AGENTS.md` pointer block. Omit empty sections, keep every `.md` concise (~200 lines max), and replace `<path>` with the project's real source path (e.g., `src/billing`, `app/Billing`, `internal/billing`).
 
 ---
 
 ## `AGENTS.md` Pointer Snippet
 
-Add this block to the project root's `AGENTS.md` during first-run bootstrap (append if the file already exists; skip if already present).
+Add to the project root's `AGENTS.md` during first-run bootstrap (create if missing; append without overwriting; skip if a `## Project Knowledge` section already exists).
 
 ```markdown
 ## Project Knowledge (`docs/`)
 
-- For project-wide or module-level business context (rules, invariants, conventions, architecture, deployment, gotchas), check `docs/index.md` first, then open only the specific `docs/system/*.md` or `docs/modules/<module-name>/*.md` files you need.
-- Skip `docs/html/` during normal context lookup — those HTML diagrams are detailed visual companions for humans.
+- For business rules, invariants, conventions, architecture, deployment, or gotchas, read `docs/index.md` first, then open only the relevant `docs/system/*.md` or `docs/modules/<module-name>/*.md` files.
+- Skip `docs/html/` during normal context lookup—those are detailed visual diagrams for humans.
 - Use the code graph—not `docs/`—for symbols, imports, dependencies, exact schemas, and routes. Code is the source of truth if a doc conflicts.
-- Invoke the `docs` skill **only** for first-time `docs/` generation or when adding/updating knowledge (and companion `docs/html/` diagrams) after meaningful changes (business rules, conventions, architecture, deployment, or gotchas). Do not touch `docs/` for routine refactors or formatting.
+- Invoke the `docs` skill only to bootstrap `docs/`, update `docs/` + `docs/html/` after meaningful changes, or fix stale docs—not for routine refactors or formatting.
 ```
 
 ---
@@ -32,8 +32,8 @@ High-level project knowledge for AI agents. Use the code graph for symbols, impo
 
 - [Architecture](./system/architecture.md) — Architectural intent, boundaries, trade-offs.
 - [Tech Stack](./system/tech-stack.md) — Runtime, key frameworks, and why they were chosen.
-- [Conventions](./system/conventions.md) — Non-obvious project rules and patterns.
-- [Deployment](./system/deployment.md) — Environments, release flow, and infra constraints.
+- [Conventions](./system/conventions.md) — Non-obvious cross-module rules and patterns.
+- [Deployment](./system/deployment.md) — Environments, release ordering, and infra constraints.
 - [Gotchas](./system/gotchas.md) — Shared traps and edge cases.
 
 _(Keep only entries for files that exist.)_
@@ -42,14 +42,16 @@ _(Keep only entries for files that exist.)_
 
 | Module | Docs | Source Path | Covers |
 | :--- | :--- | :--- | :--- |
-| `<module-name>` | [overview.md](./modules/<module-name>/overview.md) | `src/<path>` | Short 1-line business responsibility |
-| `<module-name>` | [<topic-or-flow>.md](./modules/<module-name>/<topic-or-flow>.md) | `src/<path>` | Short 1-line summary of the topic or flow |
-
-_(List **every** `.md` file inside `docs/modules/<module-name>/` directly here—do not create `index.md` inside module folders.)_
+| `<module-name>` | [overview.md](./modules/<module-name>/overview.md) | `<path>` | Short 1-line business responsibility |
+| `<module-name>` | [<topic-or-flow>.md](./modules/<module-name>/<topic-or-flow>.md) | `<path>` | Short 1-line topic or flow summary |
 
 ## Visual Diagrams (Humans)
 
 - [HTML Diagrams Index](./html/index.html) — Detailed visual system and module diagrams for humans.
+
+## Other Docs (Optional)
+
+- _(Link existing non-skill docs such as ADRs, specs, or user guides here if present.)_
 ```
 
 ---
@@ -86,7 +88,7 @@ _(List **every** `.md` file inside `docs/modules/<module-name>/` directly here�
 
 High-level runtime and tooling choices (exact versions live in root manifests).
 
-- **Runtime / Language:** e.g. Node.js / PHP / Python (manifest: `package.json`)
+- **Runtime / Language:** e.g., Node.js / PHP / Python / Go (manifest: `<manifest>`)
 - **Framework(s):** Name + brief reason/constraint if non-obvious
 - **Data / Storage:** Engine(s) + high-level role (no full schemas)
 - **Messaging / Cache / Queues:** Purpose + operational constraint
@@ -102,7 +104,7 @@ High-level runtime and tooling choices (exact versions live in root manifests).
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-Only rules that apply to 2+ modules and are not already enforced by linters/formatters.
+Rules spanning 2+ modules that are not already enforced by linters/formatters.
 
 ## Naming & Organization
 
@@ -126,11 +128,11 @@ Only rules that apply to 2+ modules and are not already enforced by linters/form
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-Never store secrets, keys, or `.env` values. Document variable *names* only if operationally required.
+Never store secrets, keys, or `.env` values. List variable *names* only if operationally required.
 
 ## Environments
 
-- Environment name — purpose, deploy trigger, config/infra source path.
+- Environment name — purpose, deploy trigger, config/infra path.
 
 ## Release & Migration Notes
 
@@ -151,9 +153,9 @@ Never store secrets, keys, or `.env` values. Document variable *names* only if o
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-Cross-cutting traps that apply to 2+ modules.
+Cross-cutting traps spanning 2+ modules.
 
-- **Short title:** What surprises engineers/agents, why it happens, and what to do instead (reference source path).
+- **Short title:** What surprises engineers/agents, why it happens, and what to do instead (source path).
 ```
 
 ---
@@ -165,12 +167,12 @@ Cross-cutting traps that apply to 2+ modules.
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-**Source:** `src/<path>`
-**Shared rules:** Link any relevant `../../system/*.md` files.
+**Source:** `<path>`
+**Shared rules:** [conventions.md](../../system/conventions.md) _(link only relevant files; omit if none)_
 
 ## Responsibility
 
-1–3 sentences describing the business purpose and what this module owns (and explicitly does *not* own, if ambiguous).
+1–3 sentences describing the business purpose and what this module owns (and does *not* own, if ambiguous).
 
 ## Business Rules & Invariants
 
@@ -178,26 +180,27 @@ Cross-cutting traps that apply to 2+ modules.
 
 ## Key Flows
 
-- Brief summary of main flows (1–2 lines each). Link to the dedicated `<topic-or-flow>.md` (or `flows.md`) file if detailed steps exist.
+- Brief summary of main flows (1–2 lines each). Link to `<topic-or-flow>.md` if split out.
 
 ## Gotchas
 
-- Module-specific edge cases or historical constraints (reference source path).
+- Module-specific edge cases or historical constraints (source path).
 ```
 
 ---
 
 ## `docs/modules/<module-name>/<topic-or-flow>.md` (Optional)
 
-For large or complex modules, create **one focused lowercase kebab-case `.md` file per distinct domain topic or complex multi-step flow** (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`, or `flows.md` when a single file is enough). Always register it in the root `docs/index.md`—do **not** create `index.md` inside the module folder.
+Create when a module doc nears ~200 lines or mixes 2+ distinct topics or multi-step flows (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`).
 
 ```markdown
 # <Module Name> — <Topic or Flow Name>
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-**Docs Index:** [docs/index.md](../../index.md)
-**Trigger / Entry:** What starts the flow or where the rule is enforced (reference source path).
+**Source:** `<path>`
+**Module overview:** [overview.md](./overview.md)
+**Trigger / Entry:** What starts the flow or where the rule is enforced.
 **Guarantees:** Idempotency, ordering, rollback, or invariant expectations.
 
 ## Business Rules / Steps
@@ -212,18 +215,56 @@ For large or complex modules, create **one focused lowercase kebab-case `.md` fi
 
 ---
 
-## `docs/html/` Companion Diagrams (For Humans)
+## `docs/html/index.html`
 
-Mirror every `.md` file under `docs/system/` and `docs/modules/<module-name>/` with a corresponding `.html` file under `docs/html/`. Prefer generating diagrams with the **`diagram-design`** skill when installed; otherwise write clean, self-contained HTML with inline CSS/SVG diagrams.
+Self-contained visual index linking every companion diagram under `docs/html/system/` and `docs/html/modules/`.
 
-Every companion HTML page should include:
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Diagrams</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+    body { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem; }
+    h1, h2 { margin-top: 1.75rem; }
+    ul { padding-left: 1.25rem; }
+    li { margin: 0.35rem 0; }
+    .meta { opacity: 0.7; font-size: 0.9rem; margin-top: 2.5rem; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Project Diagrams</h1>
+    <p>Human-facing visual companions for <a href="../index.md">docs/index.md</a>.</p>
+  </header>
 
-- **Title & Navigation:** Breadcrumb/links back to `docs/html/index.html`, related diagrams, and the corresponding `.md` file.
-- **Visual Diagram(s):** Clear architecture, flow, state, or sequence diagram(s) with a legend explaining shapes/colors/arrows.
-- **Detailed Description:** Fuller human-readable narrative explaining *why* the design works this way, step-by-step walkthroughs, ownership boundaries, and failure/recovery paths.
-- **Edge Cases & Gotchas Callouts:** Highlighted traps, invariants, and operational notes (never include secrets or `.env` values).
-- **Freshness Footer:** `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
+  <section>
+    <h2>System</h2>
+    <ul>
+      <li><a href="./system/architecture.html">Architecture</a> — Intent, boundaries, and integrations.</li>
+    </ul>
+  </section>
 
-Use a single visual index page:
+  <section>
+    <h2>Modules</h2>
+    <ul>
+      <li><strong>&lt;module-name&gt;:</strong> <a href="./modules/&lt;module-name&gt;/overview.html">Overview</a> — Short description.</li>
+    </ul>
+  </section>
 
-- `docs/html/index.html` — Lists every HTML diagram under `docs/html/system/` and `docs/html/modules/<module-name>/` directly (no per-folder `index.html`).
+  <footer class="meta">Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap</footer>
+</body>
+</html>
+```
+
+## Companion Diagram Links & Sections
+
+Each companion HTML page uses these relative links so navigation never breaks:
+
+- From `docs/html/system/<stem>.html`: index is `../index.html`, paired doc is `../../system/<stem>.md`.
+- From `docs/html/modules/<module-name>/<stem>.html`: index is `../../index.html`, paired doc is `../../../modules/<module-name>/<stem>.md`.
+
+Include: title + nav links, visual diagram (or clean visual map/table for rule-list docs) with a legend, human-readable walkthrough/rationale, edge-case/gotcha callouts (no secrets), and `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
