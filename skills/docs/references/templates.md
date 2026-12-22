@@ -11,7 +11,7 @@ Add this block to the project root's `AGENTS.md` during first-run bootstrap (app
 ```markdown
 ## Project Knowledge (`docs/`)
 
-- For project-wide or module-level business context (rules, invariants, conventions, architecture, deployment, gotchas), check `docs/index.md` first, then open only `docs/system/index.md` or the relevant `docs/modules/<module-name>/index.md` (and only the specific topic/flow files you need).
+- For project-wide or module-level business context (rules, invariants, conventions, architecture, deployment, gotchas), check `docs/index.md` first, then open only the specific `docs/system/*.md` or `docs/modules/<module-name>/*.md` files you need.
 - Skip `docs/html/` during normal context lookup — those HTML diagrams are detailed visual companions for humans.
 - Use the code graph—not `docs/`—for symbols, imports, dependencies, exact schemas, and routes. Code is the source of truth if a doc conflicts.
 - Invoke the `docs` skill **only** for first-time `docs/` generation or when adding/updating knowledge (and companion `docs/html/` diagrams) after meaningful changes (business rules, conventions, architecture, deployment, or gotchas). Do not touch `docs/` for routine refactors or formatting.
@@ -30,43 +30,26 @@ High-level project knowledge for AI agents. Use the code graph for symbols, impo
 
 ## System
 
-- [System Index](./system/index.md) — Cross-cutting architecture, tech stack, conventions, deployment, and gotchas.
+- [Architecture](./system/architecture.md) — Architectural intent, boundaries, trade-offs.
+- [Tech Stack](./system/tech-stack.md) — Runtime, key frameworks, and why they were chosen.
+- [Conventions](./system/conventions.md) — Non-obvious project rules and patterns.
+- [Deployment](./system/deployment.md) — Environments, release flow, and infra constraints.
+- [Gotchas](./system/gotchas.md) — Shared traps and edge cases.
 
-_(Link only to `system/index.md` here; list individual `system/*.md` files inside `docs/system/index.md`.)_
+_(Keep only entries for files that exist.)_
 
 ## Module Map
 
-| Module | Docs | Source Path | Responsibility |
+| Module | Docs | Source Path | Covers |
 | :--- | :--- | :--- | :--- |
-| `<module-name>` | [index.md](./modules/<module-name>/index.md) | `src/<path>` | Short 1-line business responsibility |
+| `<module-name>` | [overview.md](./modules/<module-name>/overview.md) | `src/<path>` | Short 1-line business responsibility |
+| `<module-name>` | [<topic-or-flow>.md](./modules/<module-name>/<topic-or-flow>.md) | `src/<path>` | Short 1-line summary of the topic or flow |
 
-_(Link only to each module's `index.md` here; list other module files inside that module's `index.md`.)_
+_(List **every** `.md` file inside `docs/modules/<module-name>/` directly here—do not create `index.md` inside module folders.)_
 
 ## Visual Diagrams (Humans)
 
 - [HTML Diagrams Index](./html/index.html) — Detailed visual system and module diagrams for humans.
-```
-
----
-
-## `docs/system/index.md`
-
-```markdown
-# System Overview
-
-> Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
-
-Cross-cutting rules and context that apply across 2+ modules.
-
-## Contents
-
-- [Architecture](./architecture.md) — Architectural intent, boundaries, trade-offs.
-- [Tech Stack](./tech-stack.md) — Runtime, key frameworks, and why they were chosen.
-- [Conventions](./conventions.md) — Non-obvious project rules and patterns.
-- [Deployment](./deployment.md) — Environments, release flow, and infra constraints.
-- [Gotchas](./gotchas.md) — Shared traps and edge cases.
-
-_(Keep only entries for files that exist.)_
 ```
 
 ---
@@ -175,7 +158,7 @@ Cross-cutting traps that apply to 2+ modules.
 
 ---
 
-## `docs/modules/<module-name>/index.md`
+## `docs/modules/<module-name>/overview.md`
 
 ```markdown
 # <Module Name>
@@ -193,14 +176,6 @@ Cross-cutting traps that apply to 2+ modules.
 
 - Rule or invariant that must always hold and cannot be inferred from types/symbols alone.
 
-## Module Docs
-
-| File | Covers |
-| :--- | :--- |
-| [<topic-or-flow>.md](./<topic-or-flow>.md) | Short 1-line summary of the domain topic or flow |
-
-_(List **every** other `.md` file in this module folder here. Omit this section if `index.md` is the only file. If this module has a child subfolder, link only to its `<subfolder>/index.md`.)_
-
 ## Key Flows
 
 - Brief summary of main flows (1–2 lines each). Link to the dedicated `<topic-or-flow>.md` (or `flows.md`) file if detailed steps exist.
@@ -214,14 +189,14 @@ _(List **every** other `.md` file in this module folder here. Omit this section 
 
 ## `docs/modules/<module-name>/<topic-or-flow>.md` (Optional)
 
-For large or complex modules, create **one focused lowercase kebab-case `.md` file per distinct domain topic or complex multi-step flow** (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`, or `flows.md` when a single file is enough). Always register it in the module's `index.md` — never in root `docs/index.md`.
+For large or complex modules, create **one focused lowercase kebab-case `.md` file per distinct domain topic or complex multi-step flow** (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`, or `flows.md` when a single file is enough). Always register it in the root `docs/index.md`—do **not** create `index.md` inside the module folder.
 
 ```markdown
 # <Module Name> — <Topic or Flow Name>
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-**Module:** [index.md](./index.md)
+**Docs Index:** [docs/index.md](../../index.md)
 **Trigger / Entry:** What starts the flow or where the rule is enforced (reference source path).
 **Guarantees:** Idempotency, ordering, rollback, or invariant expectations.
 
@@ -243,14 +218,12 @@ Mirror every `.md` file under `docs/system/` and `docs/modules/<module-name>/` w
 
 Every companion HTML page should include:
 
-- **Title & Navigation:** Breadcrumb/links back to parent `index.html`, sibling diagrams, and the corresponding `.md` file.
+- **Title & Navigation:** Breadcrumb/links back to `docs/html/index.html`, related diagrams, and the corresponding `.md` file.
 - **Visual Diagram(s):** Clear architecture, flow, state, or sequence diagram(s) with a legend explaining shapes/colors/arrows.
 - **Detailed Description:** Fuller human-readable narrative explaining *why* the design works this way, step-by-step walkthroughs, ownership boundaries, and failure/recovery paths.
 - **Edge Cases & Gotchas Callouts:** Highlighted traps, invariants, and operational notes (never include secrets or `.env` values).
 - **Freshness Footer:** `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
 
-Level-based `index.html` pages:
+Use a single visual index page:
 
-- `docs/html/index.html` — Links only to `system/index.html` and each module's `modules/<module-name>/index.html`.
-- `docs/html/system/index.html` — Cards/links for all HTML diagrams inside `docs/html/system/`.
-- `docs/html/modules/<module-name>/index.html` — Cards/links for all HTML diagrams inside `docs/html/modules/<module-name>/`.
+- `docs/html/index.html` — Lists every HTML diagram under `docs/html/system/` and `docs/html/modules/<module-name>/` directly (no per-folder `index.html`).
