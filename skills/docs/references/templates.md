@@ -1,6 +1,6 @@
 # Docs Templates
 
-Starter skeletons for `docs/`, `docs/html/index.html`, and the `AGENTS.md` pointer block. Omit empty sections, stay under ~200 lines per `.md`, and replace `<path>` with the real source path (e.g., `src/billing`, `app/Billing`, `internal/billing`).
+Starter skeletons for `docs/`, `docs/html/` index pages, and the `AGENTS.md` pointer block. Omit empty sections, stay under ~200 lines per `.md`, and replace `<path>` with the real source path (e.g., `src/billing`, `app/Billing`, `internal/billing`).
 
 ---
 
@@ -189,9 +189,15 @@ Use `<module-name>.md` for small modules, or split into lowercase kebab-case top
 
 ---
 
-## `docs/html/index.html`
+## `docs/html/` Index Pages
 
-Single visual index linking every diagram under `docs/html/system/` and `docs/html/modules/`.
+Keep an `index.html` in each `docs/html/` folder listing only that folder's direct entries:
+
+- `docs/html/index.html` — links to `./system/index.html` and each `./modules/<module-name>/index.html`.
+- `docs/html/system/index.html` — links to each diagram in `docs/html/system/` (and back to `../index.html`).
+- `docs/html/modules/<module-name>/index.html` — links to each diagram in that module folder (and back to `../../index.html`).
+
+Root `docs/html/index.html` skeleton (reuse the same layout for `system/index.html` and `modules/<module-name>/index.html`):
 
 ```html
 <!doctype html>
@@ -218,14 +224,14 @@ Single visual index linking every diagram under `docs/html/system/` and `docs/ht
   <section>
     <h2>System</h2>
     <ul>
-      <li><a href="./system/architecture.html">Architecture</a> — Intent, boundaries, and integrations.</li>
+      <li><a href="./system/index.html">System Diagrams</a> — Architecture, stack, conventions, deployment, and gotchas.</li>
     </ul>
   </section>
 
   <section>
     <h2>Modules</h2>
     <ul>
-      <li><strong>&lt;module-name&gt;:</strong> <a href="./modules/&lt;module-name&gt;/&lt;topic-or-flow&gt;.html">&lt;Topic or Flow&gt;</a> — Short description.</li>
+      <li><a href="./modules/&lt;module-name&gt;/index.html">&lt;module-name&gt;</a> — Short description.</li>
     </ul>
   </section>
 
@@ -236,7 +242,7 @@ Single visual index linking every diagram under `docs/html/system/` and `docs/ht
 
 ## Companion Diagram Links & Sections
 
-- From `docs/html/system/<stem>.html`: index is `../index.html`, paired doc is `../../system/<stem>.md`.
-- From `docs/html/modules/<module-name>/<stem>.html`: index is `../../index.html`, paired doc is `../../../modules/<module-name>/<stem>.md`.
+- From `docs/html/system/<stem>.html`: folder index is `./index.html`, root index is `../index.html`, paired doc is `../../system/<stem>.md`.
+- From `docs/html/modules/<module-name>/<stem>.html`: folder index is `./index.html`, root index is `../../index.html`, paired doc is `../../../modules/<module-name>/<stem>.md`.
 
 Include: title + nav links, visual diagram (or map/table for rule lists) + legend, human walkthrough, edge-case callouts (no secrets), and `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
