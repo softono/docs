@@ -1,19 +1,19 @@
 # Docs Templates
 
-Starter skeletons for `docs/`, `docs/html/index.html`, and the `AGENTS.md` pointer block. Omit empty sections, keep every `.md` concise (~200 lines max), and replace `<path>` with the project's real source path (e.g., `src/billing`, `app/Billing`, `internal/billing`).
+Starter skeletons for `docs/`, `docs/html/index.html`, and the `AGENTS.md` pointer block. Omit empty sections, stay under ~200 lines per `.md`, and replace `<path>` with the real source path (e.g., `src/billing`, `app/Billing`, `internal/billing`).
 
 ---
 
 ## `AGENTS.md` Pointer Snippet
 
-Add to the project root's `AGENTS.md` during first-run bootstrap (create if missing; append without overwriting; skip if a `## Project Knowledge` section already exists).
+Add to the project root's `AGENTS.md` on bootstrap (create if missing; append without overwriting; skip if `## Project Knowledge` already exists).
 
 ```markdown
 ## Project Knowledge (`docs/`)
 
 - For business rules, invariants, conventions, architecture, deployment, or gotchas, read `docs/index.md` first, then open only the relevant `docs/system/*.md` or `docs/modules/<module-name>/*.md` files.
 - Skip `docs/html/` during normal context lookup—those are detailed visual diagrams for humans.
-- Use the code graph—not `docs/`—for symbols, imports, dependencies, exact schemas, and routes. Code is the source of truth if a doc conflicts.
+- Read source code directly—not `docs/`—for symbols, imports, dependencies, exact schemas, and routes. Code is the source of truth if a doc conflicts.
 - Invoke the `docs` skill only to bootstrap `docs/`, update `docs/` + `docs/html/` after meaningful changes, or fix stale docs—not for routine refactors or formatting.
 ```
 
@@ -26,14 +26,14 @@ Add to the project root's `AGENTS.md` during first-run bootstrap (create if miss
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-High-level project knowledge for AI agents. Use the code graph for symbols, imports, dependencies, exact schemas, and routes.
+High-level project knowledge for AI agents. Read source code directly for symbols, imports, dependencies, exact schemas, and routes.
 
 ## System
 
-- [Architecture](./system/architecture.md) — Architectural intent, boundaries, trade-offs.
-- [Tech Stack](./system/tech-stack.md) — Runtime, key frameworks, and why they were chosen.
-- [Conventions](./system/conventions.md) — Non-obvious cross-module rules and patterns.
-- [Deployment](./system/deployment.md) — Environments, release ordering, and infra constraints.
+- [Architecture](./system/architecture.md) — Intent, boundaries, trade-offs.
+- [Tech Stack](./system/tech-stack.md) — Runtime, key frameworks, and why.
+- [Conventions](./system/conventions.md) — Non-obvious cross-module rules.
+- [Deployment](./system/deployment.md) — Environments, release ordering, infra constraints.
 - [Gotchas](./system/gotchas.md) — Shared traps and edge cases.
 
 _(Keep only entries for files that exist.)_
@@ -42,16 +42,15 @@ _(Keep only entries for files that exist.)_
 
 | Module | Docs | Source Path | Covers |
 | :--- | :--- | :--- | :--- |
-| `<module-name>` | [overview.md](./modules/<module-name>/overview.md) | `<path>` | Short 1-line business responsibility |
-| `<module-name>` | [<topic-or-flow>.md](./modules/<module-name>/<topic-or-flow>.md) | `<path>` | Short 1-line topic or flow summary |
+| `<module-name>` | [<topic-or-flow>.md](./modules/<module-name>/<topic-or-flow>.md) | `<path>` | 1-line responsibility, topic, or flow summary |
 
 ## Visual Diagrams (Humans)
 
-- [HTML Diagrams Index](./html/index.html) — Detailed visual system and module diagrams for humans.
+- [HTML Diagrams Index](./html/index.html) — Visual system and module diagrams for humans.
 
 ## Other Docs (Optional)
 
-- _(Link existing non-skill docs such as ADRs, specs, or user guides here if present.)_
+- _(Link existing ADRs, specs, or guides here; omit section if none.)_
 ```
 
 ---
@@ -104,7 +103,7 @@ High-level runtime and tooling choices (exact versions live in root manifests).
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
-Rules spanning 2+ modules that are not already enforced by linters/formatters.
+Cross-module rules not enforced by linters/formatters.
 
 ## Naming & Organization
 
@@ -160,64 +159,39 @@ Cross-cutting traps spanning 2+ modules.
 
 ---
 
-## `docs/modules/<module-name>/overview.md`
+## `docs/modules/<module-name>/<topic-or-flow>.md`
+
+Use `<module-name>.md` for small modules, or split into lowercase kebab-case topic/flow files (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`). No `index.md` or `overview.md`. Include only applicable metadata lines.
 
 ```markdown
-# <Module Name>
+# <Module Name> _(or `<Module Name> — <Topic or Flow>` when split)_
 
 > Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
 
 **Source:** `<path>`
-**Shared rules:** [conventions.md](../../system/conventions.md) _(link only relevant files; omit if none)_
+**Shared rules:** [conventions.md](../../system/conventions.md) _(omit if none)_
+**Related:** [<other-topic>.md](./<other-topic>.md) _(omit if none)_
+**Trigger / Entry:** What starts the flow or enforces the rule. _(flows only)_
+**Guarantees:** Idempotency, ordering, rollback, or invariants. _(flows only)_
 
-## Responsibility
+## Responsibility & Scope
 
-1–3 sentences describing the business purpose and what this module owns (and does *not* own, if ambiguous).
-
-## Business Rules & Invariants
-
-- Rule or invariant that must always hold and cannot be inferred from types/symbols alone.
-
-## Key Flows
-
-- Brief summary of main flows (1–2 lines each). Link to `<topic-or-flow>.md` if split out.
-
-## Gotchas
-
-- Module-specific edge cases or historical constraints (source path).
-```
-
----
-
-## `docs/modules/<module-name>/<topic-or-flow>.md` (Optional)
-
-Create when a module doc nears ~200 lines or mixes 2+ distinct topics or multi-step flows (e.g., `order-lifecycle.md`, `webhooks.md`, `rate-limits.md`, `reconciliation.md`).
-
-```markdown
-# <Module Name> — <Topic or Flow Name>
-
-> Updated: YYYY-MM-DD HH:MM:SS | Scope: Initial bootstrap
-
-**Source:** `<path>`
-**Module overview:** [overview.md](./overview.md)
-**Trigger / Entry:** What starts the flow or where the rule is enforced.
-**Guarantees:** Idempotency, ordering, rollback, or invariant expectations.
+1–3 sentences on what this module or topic owns (and does *not* own, if ambiguous).
 
 ## Business Rules / Steps
 
-1. Step or rule — business meaning / state transition.
-2. Step or rule — failure handling / edge case.
+- Rule, invariant, or numbered step not obvious from types/symbols alone.
 
 ## Edge Cases & Gotchas
 
-- Condition → expected business outcome.
+- Condition → expected business outcome or trap (source path).
 ```
 
 ---
 
 ## `docs/html/index.html`
 
-Self-contained visual index linking every companion diagram under `docs/html/system/` and `docs/html/modules/`.
+Single visual index linking every diagram under `docs/html/system/` and `docs/html/modules/`.
 
 ```html
 <!doctype html>
@@ -251,7 +225,7 @@ Self-contained visual index linking every companion diagram under `docs/html/sys
   <section>
     <h2>Modules</h2>
     <ul>
-      <li><strong>&lt;module-name&gt;:</strong> <a href="./modules/&lt;module-name&gt;/overview.html">Overview</a> — Short description.</li>
+      <li><strong>&lt;module-name&gt;:</strong> <a href="./modules/&lt;module-name&gt;/&lt;topic-or-flow&gt;.html">&lt;Topic or Flow&gt;</a> — Short description.</li>
     </ul>
   </section>
 
@@ -262,9 +236,7 @@ Self-contained visual index linking every companion diagram under `docs/html/sys
 
 ## Companion Diagram Links & Sections
 
-Each companion HTML page uses these relative links so navigation never breaks:
-
 - From `docs/html/system/<stem>.html`: index is `../index.html`, paired doc is `../../system/<stem>.md`.
 - From `docs/html/modules/<module-name>/<stem>.html`: index is `../../index.html`, paired doc is `../../../modules/<module-name>/<stem>.md`.
 
-Include: title + nav links, visual diagram (or clean visual map/table for rule-list docs) with a legend, human-readable walkthrough/rationale, edge-case/gotcha callouts (no secrets), and `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
+Include: title + nav links, visual diagram (or map/table for rule lists) + legend, human walkthrough, edge-case callouts (no secrets), and `Updated: YYYY-MM-DD HH:MM:SS | Scope: <note>`.
